@@ -891,6 +891,40 @@ describe("Logistics AI Dashboard — demo data integrity", () => {
     }
   });
 
+  it("makes carrier no-show handling time-bounded before releasing a slot", () => {
+    const nonScheduledArrivals = demoDockAppointmentRisks.filter(
+      (risk) => risk.carrierArrivalStatus !== "on_schedule"
+    );
+
+    expect(nonScheduledArrivals.length).toBeGreaterThanOrEqual(1);
+    expect(
+      nonScheduledArrivals.some((risk) => risk.noShowGraceMinutes === 0)
+    ).toBe(true);
+
+    for (const risk of demoDockAppointmentRisks) {
+      if (risk.carrierArrivalStatus === "on_schedule") {
+        expect(risk.noShowGraceMinutes).toBeNull();
+      } else {
+        expect(risk.noShowGraceMinutes).not.toBeNull();
+        expect(risk.noShowGraceMinutes!).toBeGreaterThanOrEqual(0);
+        expect(risk.noShowGraceMinutes!).toBeLessThanOrEqual(60);
+      }
+
+      if (risk.carrierArrivalStatus === "late_risk") {
+        expect(risk.noShowGraceMinutes!).toBeGreaterThan(0);
+        expect(risk.noShowRecoveryStatus).toBe("monitor_check_in");
+      }
+
+      if (risk.carrierArrivalStatus === "no_show_review") {
+        expect(risk.noShowGraceMinutes).toBe(0);
+        expect(risk.noShowRecoveryStatus).toBe(
+          "operator_confirmation_required"
+        );
+        expect(risk.mitigation.toLowerCase()).toMatch(/no-show|release|reassign/);
+      }
+    }
+  });
+
   it("tracks appointment confirmation ownership and timed follow-up", () => {
     const confirmationStatuses = new Set([
       "confirmed",

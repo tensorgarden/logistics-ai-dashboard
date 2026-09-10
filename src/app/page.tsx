@@ -631,6 +631,16 @@ function DockAppointmentPanel() {
                 </div>
                 <div className="rounded-lg bg-white/70 p-2">
                   <div className="font-bold text-slate-800">
+                    {risk.noShowGraceMinutes === null
+                      ? "not active"
+                      : risk.noShowGraceMinutes === 0
+                        ? "expired · release review"
+                        : `${risk.noShowGraceMinutes}m`}
+                  </div>
+                  <div>no-show grace</div>
+                </div>
+                <div className="rounded-lg bg-white/70 p-2">
+                  <div className="font-bold text-slate-800">
                     {risk.appointmentConfirmationStatus.replaceAll("_", " ")}
                   </div>
                   <div>

@@ -190,6 +190,7 @@ export interface DockAppointmentRisk {
   emptyTrailerRemovalStatus: DockEmptyTrailerRemovalStatus;
   carrierArrivalStatus: DockCarrierArrivalStatus;
   noShowRecoveryStatus: DockNoShowRecoveryStatus;
+  noShowGraceMinutes: number | null;
   appointmentConfirmationStatus: DockAppointmentConfirmationStatus;
   confirmationOwner: string;
   nextConfirmationDueMinutes: number | null;
