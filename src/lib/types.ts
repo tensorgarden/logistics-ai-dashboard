@@ -140,6 +140,11 @@ export type DockNoShowRecoveryStatus =
   | 'monitor_check_in'
   | 'operator_confirmation_required';
 
+export type DockAppointmentAdherence =
+  | "within_window"
+  | "late"
+  | "no_show";
+
 export type DockAppointmentConfirmationStatus =
   | 'confirmed'
   | 'carrier_follow_up_due'
@@ -191,6 +196,8 @@ export interface DockAppointmentRisk {
   carrierArrivalStatus: DockCarrierArrivalStatus;
   noShowRecoveryStatus: DockNoShowRecoveryStatus;
   noShowGraceMinutes: number | null;
+  appointmentAdherence: DockAppointmentAdherence;
+  appointmentVarianceMinutes: number | null;
   appointmentConfirmationStatus: DockAppointmentConfirmationStatus;
   confirmationOwner: string;
   nextConfirmationDueMinutes: number | null;

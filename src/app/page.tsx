@@ -641,6 +641,19 @@ function DockAppointmentPanel() {
                 </div>
                 <div className="rounded-lg bg-white/70 p-2">
                   <div className="font-bold text-slate-800">
+                    {risk.appointmentAdherence.replaceAll("_", " ")}
+                  </div>
+                  <div>
+                    {risk.appointmentVarianceMinutes === null
+                      ? "arrival not observed"
+                      : risk.appointmentVarianceMinutes === 0
+                        ? "on-time arrival"
+                        : `${risk.appointmentVarianceMinutes}m late`}
+                  </div>
+                  <div>appointment adherence</div>
+                </div>
+                <div className="rounded-lg bg-white/70 p-2">
+                  <div className="font-bold text-slate-800">
                     {risk.appointmentConfirmationStatus.replaceAll("_", " ")}
                   </div>
                   <div>

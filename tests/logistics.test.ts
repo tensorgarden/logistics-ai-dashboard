@@ -986,4 +986,45 @@ describe("Logistics AI Dashboard — demo data integrity", () => {
     }
   });
 
+  it("distinguishes appointment adherence from an unobserved no-show", () => {
+    const adherenceStatuses = new Set(["within_window", "late", "no_show"]);
+    const lateAppointments = demoDockAppointmentRisks.filter(
+      (risk) => risk.appointmentAdherence === "late"
+    );
+    const noShows = demoDockAppointmentRisks.filter(
+      (risk) => risk.appointmentAdherence === "no_show"
+    );
+
+    expect(
+      new Set(demoDockAppointmentRisks.map((risk) => risk.appointmentAdherence))
+    ).toEqual(adherenceStatuses);
+    expect(lateAppointments.length).toBeGreaterThanOrEqual(1);
+    expect(noShows.length).toBeGreaterThanOrEqual(1);
+
+    for (const risk of demoDockAppointmentRisks) {
+      expect(adherenceStatuses.has(risk.appointmentAdherence)).toBe(true);
+      if (risk.appointmentVarianceMinutes !== null) {
+        expect(risk.appointmentVarianceMinutes).toBeGreaterThanOrEqual(0);
+        expect(risk.appointmentVarianceMinutes).toBeLessThanOrEqual(120);
+      }
+
+      if (risk.appointmentAdherence === "within_window") {
+        expect(risk.appointmentVarianceMinutes).toBe(0);
+        expect(risk.status).toBe("ready");
+      }
+
+      if (risk.appointmentAdherence === "late") {
+        expect(risk.appointmentVarianceMinutes).toBeGreaterThan(0);
+        expect(risk.status).not.toBe("ready");
+        expect(risk.mitigation.toLowerCase()).toMatch(/check-in|appointment/);
+      }
+
+      if (risk.appointmentAdherence === "no_show") {
+        expect(risk.appointmentVarianceMinutes).toBeNull();
+        expect(risk.carrierArrivalStatus).toBe("no_show_review");
+        expect(risk.noShowGraceMinutes).toBe(0);
+      }
+    }
+  });
+
 });
